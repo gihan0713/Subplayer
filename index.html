@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Sinhala Subtitle Video Player - API Powered</title>
+    <style>
+        /* ==================== CSS RESET & BASE ==================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #eab308;
+            --info: #3b82f6;
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-darker);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ==================== SCROLLBAR ==================== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ==================== APP CONTAINER ==================== */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-card) 100%);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #16a34a);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error), #dc2626);
+            color: white;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ==================== API CONFIG PANEL ==================== */
+        .api-config-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .api-config-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .api-card {
+            background: var(--bg-dark);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .api-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .api-card-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .api-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .api-status.connected {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .api-status.disconnected {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        .api-status.pending {
+            background: rgba(234, 179, 8, 0.15);
+            color: var(--warning);
+        }
+
+        .input-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .api-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .api-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* ==================== UPLOAD SECTION ==================== */
+        .upload-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            border: 2px dashed var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-section.drag-over {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-section.has-video {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .upload-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-desc {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .supported-formats {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .format-badge {
+            background: var(--bg-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        /* ==================== VIDEO PLAYER CONTAINER ==================== */
+        .player-wrapper {
+            display: none;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .player-wrapper.active {
+            display: block;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            aspect-ratio: 16/9;
+        }
+
+        #videoPlayer {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ==================== SUBTITLE OVERLAY ==================== */
+        .subtitle-overlay {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            padding: 0.5rem 1.5rem;
+            background: rgba(0, 0, 0, 0.75);
+            border-radius: var(--radius-sm);
+            max-width: 90%;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+
+        .subtitle-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .subtitle-text {
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', 'FMAbhaya', sans-serif;
+            font-size: 1.25rem;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9), -1px -1px 2px rgba(0,0,0,0.9);
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .subtitle-text.sinhala {
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif;
+            font-size: 1.35rem;
+        }
+
+        /* ==================== CUSTOM CONTROLS ==================== */
+        .controls-bar {
+            background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.6));
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .video-container:hover .controls-bar,
+        .video-container.paused .controls-bar {
+            opacity: 1;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+            transition: height 0.2s;
+        }
+
+        .progress-container:hover {
+            height: 6px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+            transition: width 0.1s linear;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress-container:hover .progress-bar::after {
+            opacity: 1;
+        }
+
+        .progress-tooltip {
+            position: absolute;
+            top: -35px;
+            background: var(--bg-card);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            transform: translateX(-50%);
+            display: none;
+            white-space: nowrap;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .controls-left, .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .control-btn.play-pause {
+            font-size: 1.5rem;
+        }
+
+        .time-display {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.85);
+            font-variant-numeric: tabular-nums;
+            min-width: 100px;
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .volume-slider {
+            width: 0;
+            overflow: hidden;
+            transition: width 0.3s ease;
+            appearance: none;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .volume-container:hover .volume-slider {
+            width: 80px;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* ==================== SETTINGS PANEL ==================== */
+        .settings-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        .settings-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setting-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .setting-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .setting-options {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-primary);
+        }
+
+        .option-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .range-slider {
+            width: 100%;
+            appearance: none;
+            height: 6px;
+            background: var(--bg-hover);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        }
+
+        .color-options {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .color-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .color-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .color-btn.active {
+            border-color: #fff;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        /* ==================== INFO PANEL ==================== */
+        .info-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .info-panel.active {
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-card {
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        .info-card-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-card-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* ==================== PROCESSING OVERLAY ==================== */
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(2, 6, 23, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .processing-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .processing-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .processing-desc {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+        }
+
+        .progress-ring-circle {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 4;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.3s;
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 4;
+        }
+
+        .progress-text {
+            position: absolute;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .processing-log {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .processing-log .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .processing-log .log-entry.success {
+            color: var(--success);
+        }
+
+        .processing-log .log-entry.error {
+            color: var(--error);
+        }
+
+        .processing-log .log-entry.info {
+            color: var(--info);
+        }
+
+        /* ==================== TOAST NOTIFICATIONS ==================== */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 1rem;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--error); }
+        .toast.warning { border-left: 4px solid var(--warning); }
+        .toast.info { border-left: 4px solid var(--info); }
+
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .toast-message {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* ==================== TABS ==================== */
+        .tabs-container {
+            display: none;
+        }
+
+        .tabs-container.active {
+            display: block;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            background: var(--bg-card);
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ==================== SUBTITLE LIST ==================== */
+        .subtitle-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: var(--bg-dark);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+        }
+
+        .subtitle-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .subtitle-item.active {
+            background: rgba(99, 102, 241, 0.15);
+            border-left: 3px solid var(--primary);
+        }
+
+        .subtitle-time {
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+            min-width: 80px;
+        }
+
+        .subtitle-text-preview {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0.75rem 1rem;
+            }
+
+            .logo-text {
+                font-size: 1rem;
+            }
+
+            .header-actions .btn-text {
+                display: none;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .upload-section {
+                padding: 1.5rem 1rem;
+            }
+
+            .subtitle-text {
+                font-size: 1rem;
+            }
+
+            .controls-row {
+                gap: 0.5rem;
+            }
+
+            .time-display {
+                font-size: 0.7rem;
+                min-width: auto;
+            }
+
+            .control-btn {
+                font-size: 1rem;
+                width: 32px;
+                height: 32px;
+            }
+
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-panel,
+            .info-panel {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .subtitle-overlay {
+                bottom: 50px;
+                padding: 0.35rem 1rem;
+            }
+
+            .subtitle-text {
+                font-size: 0.85rem;
+            }
+
+            .controls-bar {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header {
+                display: none;
+            }
+
+            .main-content {
+                padding: 0;
+            }
+
+            .player-wrapper {
+                border-radius: 0;
+                height: 100vh;
+            }
+
+            .video-container {
+                height: 100vh;
+                aspect-ratio: auto;
+            }
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* ==================== FULLSCREEN STYLES ==================== */
+        .video-container:fullscreen {
+            aspect-ratio: auto;
+            height: 100vh;
+        }
+
+        .video-container:-webkit-full-screen {
+            aspect-ratio: auto;
+            height: 100vh;
+        }
+
+        /* ==================== SPEED MENU ==================== */
+        .speed-menu {
+            position: absolute;
+            bottom: 50px;
+            right: 10px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 0.5rem;
+            display: none;
+            min-width: 120px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .speed-menu.active {
+            display: block;
+        }
+
+        .speed-option {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .speed-option:hover {
+            background: var(--bg-hover);
+        }
+
+        .speed-option.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ==================== KEYBOARD SHORTCUTS ==================== */
+        .shortcuts-help {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            z-index: 1002;
+            display: none;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .shortcuts-help.active {
+            display: block;
+        }
+
+        .shortcuts-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1001;
+            display: none;
+        }
+
+        .shortcuts-overlay.active {
+            display: block;
+        }
+
+        .shortcut-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .shortcut-key {
+            background: var(--bg-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-family: monospace;
+            border: 1px solid var(--border);
+        }
+
+        /* ==================== DUAL SUBTITLE MODE ==================== */
+        .dual-subtitle .subtitle-original {
+            bottom: 90px;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .subtitle-original {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            padding: 0.35rem 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: var(--radius-sm);
+            max-width: 90%;
+            z-index: 10;
+        }
+
+        .subtitle-original-text {
+            font-size: 1rem;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
+        }
+
+        /* ==================== DOWNLOAD SECTION ==================== */
+        .download-section {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--bg-dark);
+            padding: 1rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ==================== API TEST RESULT ==================== */
+        .api-test-result {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        .api-test-result.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .api-test-result.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        /* ==================== TRANSLATION ENGINE SELECTOR ==================== */
+        .engine-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .engine-card {
+            flex: 1;
+            min-width: 150px;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .engine-card:hover {
+            border-color: var(--primary);
+        }
+
+        .engine-card.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .engine-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .engine-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .engine-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* ==================== COLLAPSIBLE SECTION ==================== */
+        .collapsible {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .collapsible-header {
+            padding: 1rem;
+            background: var(--bg-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .collapsible-header:hover {
+            background: var(--bg-hover);
+        }
+
+        .collapsible-content {
+            padding: 1rem;
+            display: none;
+        }
+
+        .collapsible-content.active {
+            display: block;
+        }
+
+        .collapsible-arrow {
+            transition: transform 0.3s;
+        }
+
+        .collapsible.active .collapsible-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* ==================== LOADING SKELETON ==================== */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-dark) 25%, var(--bg-hover) 50%, var(--bg-dark) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ==================== HEADER ==================== -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div>
+                    <div class="logo-text">Sinhala Subtitle Player</div>
+                    <div class="logo-subtitle">REAL API POWERED • WHISPER + TRANSLATION</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-icon" onclick="showShortcuts()" title="Keyboard Shortcuts">
+                    ⌨️
+                </button>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    <span>📁</span>
+                    <span class="btn-text">Open Video</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <main class="main-content">
+            <!-- API Configuration Panel -->
+            <div class="api-config-panel" id="apiConfigPanel">
+                <div class="api-config-title">🔌 API Configuration</div>
+                <div class="collapsible active">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                        <span>Speech-to-Text API (Whisper)</span>
+                        <span class="collapsible-arrow">▼</span>
+                    </div>
+                    <div class="collapsible-content active">
+                        <div class="engine-selector">
+                            <div class="engine-card active" onclick="selectSTTEngine('openai')" data-engine="openai">
+                                <div class="engine-icon">🤖</div>
+                                <div class="engine-name">OpenAI Whisper</div>
+                                <div class="engine-desc">Cloud API - High Accuracy</div>
+                            </div>
+                            <div class="engine-card" onclick="selectSTTEngine('transformers')" data-engine="transformers">
+                                <div class="engine-icon">⚡</div>
+                                <div class="engine-name">Transformers.js</div>
+                                <div class="engine-desc">Browser Local - Free</div>
+                            </div>
+                            <div class="engine-card" onclick="selectSTTEngine('assemblyai')" data-engine="assemblyai">
+                                <div class="engine-icon">🎯</div>
+                                <div class="engine-name">AssemblyAI</div>
+                                <div class="engine-desc">Cloud API - Advanced</div>
+                            </div>
+                        </div>
+                        <div class="api-grid" id="sttConfig">
+                            <div class="api-card">
+                                <div class="api-card-header">
+                                    <span class="api-card-name">OpenAI Whisper API</span>
+                                    <span class="api-status disconnected" id="whisperStatus">Not Configured</span>
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">API Key</label>
+                                    <input type="password" class="input-field" id="whisperApiKey" placeholder="sk-..." onchange="testWhisperConnection()">
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">API Endpoint (Optional)</label>
+                                    <input type="text" class="input-field" id="whisperEndpoint" placeholder="https://api.openai.com/v1/audio/transcriptions">
+                                </div>
+                                <div class="api-actions">
+                                    <button class="btn btn-secondary" onclick="testWhisperConnection()">Test Connection</button>
+                                </div>
+                                <div class="api-test-result" id="whisperTestResult"></div>
+                                <div class="api-note">
+                                    💡 Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank" style="color: var(--primary);">OpenAI Platform</a>. Pricing: $0.006/minute
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="collapsible">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                        <span>Translation API (To Sinhala)</span>
+                        <span class="collapsible-arrow">▼</span>
+                    </div>
+                    <div class="collapsible-content">
+                        <div class="engine-selector">
+                            <div class="engine-card active" onclick="selectTransEngine('libretranslate')" data-trans="libretranslate">
+                                <div class="engine-icon">🌐</div>
+                                <div class="engine-name">LibreTranslate</div>
+                                <div class="engine-desc">Self-hosted / Free</div>
+                            </div>
+                            <div class="engine-card" onclick="selectTransEngine('google')" data-trans="google">
+                                <div class="engine-icon">🔍</div>
+                                <div class="engine-name">Google Translate</div>
+                                <div class="engine-desc">Free Tier / Cloud</div>
+                            </div>
+                            <div class="engine-card" onclick="selectTransEngine('mymemory')" data-trans="mymemory">
+                                <div class="engine-icon">💾</div>
+                                <div class="engine-name">MyMemory</div>
+                                <div class="engine-desc">Free / No Key</div>
+                            </div>
+                        </div>
+                        <div class="api-grid" id="transConfig">
+                            <div class="api-card">
+                                <div class="api-card-header">
+                                    <span class="api-card-name">LibreTranslate API</span>
+                                    <span class="api-status disconnected" id="libreStatus">Not Configured</span>
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">API URL</label>
+                                    <input type="text" class="input-field" id="libreUrl" placeholder="https://libretranslate.com" value="https://libretranslate.com" onchange="testLibreConnection()">
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">API Key (Optional for self-hosted)</label>
+                                    <input type="password" class="input-field" id="libreApiKey" placeholder="Optional">
+                                </div>
+                                <div class="api-actions">
+                                    <button class="btn btn-secondary" onclick="testLibreConnection()">Test Connection</button>
+                                </div>
+                                <div class="api-test-result" id="libreTestResult"></div>
+                                <div class="api-note">
+                                    💡 Self-host with Docker: <code>docker run -p 5000:5000 libretranslate/libretranslate</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="collapsible">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                        <span>Advanced Settings</span>
+                        <span class="collapsible-arrow">▼</span>
+                    </div>
+                    <div class="collapsible-content">
+                        <div class="api-grid">
+                            <div class="api-card">
+                                <div class="api-card-header">
+                                    <span class="api-card-name">Processing Options</span>
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">Chunk Duration (seconds)</label>
+                                    <input type="number" class="input-field" id="chunkDuration" value="30" min="10" max="120">
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">Max Concurrent Requests</label>
+                                    <input type="number" class="input-field" id="maxConcurrent" value="3" min="1" max="10">
+                                </div>
+                                <div class="input-group">
+                                    <label class="input-label">Retry Attempts</label>
+                                    <input type="number" class="input-field" id="retryAttempts" value="3" min="1" max="10">
+                                </div>
+                            </div>
+                            <div class="api-card">
+                                <div class="api-card-header">
+                                    <span class="api-card-name">Language Detection</span>
+                                </div>
+                                <div class="setting-options">
+                                    <button class="option-btn active" onclick="selectDetectMode('auto')">Auto Detect</button>
+                                    <button class="option-btn" onclick="selectDetectMode('manual')">Manual</button>
+                                </div>
+                                <div class="input-group" id="manualLangSelect" style="display: none; margin-top: 0.75rem;">
+                                    <label class="input-label">Source Language</label>
+                                    <select class="input-field" id="sourceLanguage">
+                                        <option value="en">English</option>
+                                        <option value="hi">Hindi</option>
+                                        <option value="ta">Tamil</option>
+                                        <option value="te">Telugu</option>
+                                        <option value="ml">Malayalam</option>
+                                        <option value="bn">Bengali</option>
+                                        <option value="fr">French</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="de">German</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="zh">Chinese</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📂</div>
+                <div class="upload-title">Drop your video here or click to browse</div>
+                <div class="upload-desc">Configure APIs above, then upload a video to generate real Sinhala subtitles</div>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()" id="uploadBtn">
+                    <span>📁</span> Select Video File
+                </button>
+                <div class="supported-formats">
+                    <span class="format-badge">MP4</span>
+                    <span class="format-badge">MKV</span>
+                    <span class="format-badge">AVI</span>
+                    <span class="format-badge">MOV</span>
+                    <span class="format-badge">WEBM</span>
+                    <span class="format-badge">FLV</span>
+                </div>
+            </div>
+
+            <!-- Hidden File Input -->
+            <input type="file" id="fileInput" class="file-input" accept="video/*" onchange="handleFileSelect(event)">
+
+            <!-- Video Player Wrapper -->
+            <div class="player-wrapper" id="playerWrapper">
+                <div class="video-container" id="videoContainer">
+                    <video id="videoPlayer" preload="metadata">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <!-- Subtitle Overlays -->
+                    <div class="subtitle-original" id="subtitleOriginal" style="display: none;">
+                        <div class="subtitle-original-text" id="originalText"></div>
+                    </div>
+                    <div class="subtitle-overlay" id="subtitleOverlay">
+                        <div class="subtitle-text sinhala" id="subtitleText">සිංහල උපසිරැසි</div>
+                    </div>
+
+                    <!-- Controls Bar -->
+                    <div class="controls-bar" id="controlsBar">
+                        <div class="progress-container" id="progressContainer">
+                            <div class="progress-bar" id="progressBar"></div>
+                            <div class="progress-tooltip" id="progressTooltip">00:00</div>
+                        </div>
+                        <div class="controls-row">
+                            <div class="controls-left">
+                                <button class="control-btn play-pause" id="playPauseBtn" onclick="togglePlay()">▶️</button>
+                                <button class="control-btn" onclick="skipBackward()">⏪</button>
+                                <button class="control-btn" onclick="skipForward()">⏩</button>
+                                <div class="volume-container">
+                                    <button class="control-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+                                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="100" oninput="setVolume(this.value)">
+                                </div>
+                                <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+                            </div>
+                            <div class="controls-right">
+                                <button class="control-btn" onclick="toggleSubtitles()" id="subBtn" title="Toggle Subtitles">📝</button>
+                                <button class="control-btn" onclick="toggleDualSubtitles()" id="dualSubBtn" title="Dual Subtitles">📑</button>
+                                <div style="position: relative;">
+                                    <button class="control-btn" onclick="toggleSpeedMenu()" title="Playback Speed">⚡</button>
+                                    <div class="speed-menu" id="speedMenu">
+                                        <div class="speed-option" onclick="setPlaybackSpeed(0.5)">0.5x</div>
+                                        <div class="speed-option" onclick="setPlaybackSpeed(0.75)">0.75x</div>
+                                        <div class="speed-option active" onclick="setPlaybackSpeed(1)">1x</div>
+                                        <div class="speed-option" onclick="setPlaybackSpeed(1.25)">1.25x</div>
+                                        <div class="speed-option" onclick="setPlaybackSpeed(1.5)">1.5x</div>
+                                        <div class="speed-option" onclick="setPlaybackSpeed(2)">2x</div>
+                                    </div>
+                                </div>
+                                <button class="control-btn" onclick="toggleSettings()" title="Settings">⚙️</button>
+                                <button class="control-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Container -->
+            <div class="tabs-container" id="tabsContainer">
+                <div class="tabs-nav">
+                    <button class="tab-btn active" onclick="switchTab('subtitles')">📜 Subtitles</button>
+                    <button class="tab-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+                    <button class="tab-btn" onclick="switchTab('info')">ℹ️ Video Info</button>
+                    <button class="tab-btn" onclick="switchTab('download')">💾 Export</button>
+                </div>
+
+                <!-- Subtitles Tab -->
+                <div class="tab-content" id="tab-subtitles">
+                    <div class="subtitle-list" id="subtitleList">
+                        <div class="empty-state">
+                            <div class="empty-icon">📝</div>
+                            <div class="empty-title">No subtitles generated yet</div>
+                            <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Upload a video and process it to see subtitles here</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div class="tab-content" id="tab-settings" style="display: none;">
+                    <div class="settings-panel active">
+                        <div class="settings-title">⚙️ Subtitle Display Settings</div>
+                        
+                        <div class="setting-group">
+                            <label class="setting-label">Subtitle Language</label>
+                            <div class="setting-options">
+                                <button class="option-btn active" onclick="setSubtitleLang('si')">සිංහල (Sinhala)</button>
+                                <button class="option-btn" onclick="setSubtitleLang('ta')">தமிழ் (Tamil)</button>
+                                <button class="option-btn" onclick="setSubtitleLang('en')">English</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label class="setting-label">Font Size</label>
+                            <input type="range" class="range-slider" id="fontSizeSlider" min="12" max="36" value="20" oninput="updateSubtitleStyle()">
+                            <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
+                                <span>Small</span>
+                                <span id="fontSizeValue">20px</span>
+                                <span>Large</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label class="setting-label">Subtitle Position</label>
+                            <div class="setting-options">
+                                <button class="option-btn" onclick="setSubtitlePosition('top')">Top</button>
+                                <button class="option-btn active" onclick="setSubtitlePosition('bottom')">Bottom</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label class="setting-label">Text Color</label>
+                            <div class="color-options">
+                                <button class="color-btn active" style="background: #ffffff;" onclick="setSubtitleColor('#ffffff')"></button>
+                                <button class="color-btn" style="background: #ffd700;" onclick="setSubtitleColor('#ffd700')"></button>
+                                <button class="color-btn" style="background: #00ff00;" onclick="setSubtitleColor('#00ff00')"></button>
+                                <button class="color-btn" style="background: #00bfff;" onclick="setSubtitleColor('#00bfff')"></button>
+                                <button class="color-btn" style="background: #ff6b6b;" onclick="setSubtitleColor('#ff6b6b')"></button>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label class="setting-label">Background Opacity</label>
+                            <input type="range" class="range-slider" id="opacitySlider" min="0" max="100" value="75" oninput="updateSubtitleStyle()">
+                        </div>
+
+                        <div class="setting-group">
+                            <label class="setting-label">Subtitle Delay (ms)</label>
+                            <input type="range" class="range-slider" id="delaySlider" min="-5000" max="5000" value="0" oninput="updateSubtitleDelay()">
+                            <div style="text-align: center; margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                <span id="delayValue">0 ms</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Tab -->
+                <div class="tab-content" id="tab-info" style="display: none;">
+                    <div class="info-panel active">
+                        <div class="settings-title">ℹ️ Video Information</div>
+                        <div class="info-grid" id="infoGrid">
+                            <div class="info-card">
+                                <div class="info-card-label">File Name</div>
+                                <div class="info-card-value" id="infoName">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">Format</div>
+                                <div class="info-card-value" id="infoFormat">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">Duration</div>
+                                <div class="info-card-value" id="infoDuration">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">Resolution</div>
+                                <div class="info-card-value" id="infoResolution">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">File Size</div>
+                                <div class="info-card-value" id="infoSize">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">Detected Language</div>
+                                <div class="info-card-value" id="infoLanguage">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">STT Engine</div>
+                                <div class="info-card-value" id="infoSTTEngine">-</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-card-label">Translation Engine</div>
+                                <div class="info-card-value" id="infoTransEngine">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Tab -->
+                <div class="tab-content" id="tab-download" style="display: none;">
+                    <div class="settings-panel active">
+                        <div class="settings-title">💾 Export Subtitles</div>
+                        <div class="download-section">
+                            <button class="btn btn-primary" onclick="downloadSubtitles('srt')">
+                                <span>📄</span> Download SRT
+                            </button>
+                            <button class="btn btn-primary" onclick="downloadSubtitles('vtt')">
+                                <span>🌐</span> Download VTT
+                            </button>
+                            <button class="btn btn-secondary" onclick="downloadSubtitles('txt')">
+                                <span>📝</span> Download TXT
+                            </button>
+                            <button class="btn btn-success" onclick="downloadSubtitles('json')">
+                                <span>📋</span> Download JSON
+                            </button>
+                        </div>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-dark); border-radius: var(--radius-md);">
+                            <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Preview (First 5 subtitles):</div>
+                            <pre id="subtitlePreview" style="font-size: 0.8rem; color: var(--text-muted); overflow-x: auto; white-space: pre-wrap;">No subtitles generated yet...</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="footer">
+            Sinhala Subtitle Video Player • Real API Integration • Whisper + LibreTranslate • v2.0
+        </footer>
+    </div>
+
+    <!-- ==================== PROCESSING OVERLAY ==================== -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div style="position: relative;">
+            <svg class="progress-ring" viewBox="0 0 120 120">
+                <circle class="progress-ring-bg" cx="60" cy="60" r="54"></circle>
+                <circle class="progress-ring-circle" id="progressCircle" cx="60" cy="60" r="54" 
+                    stroke-dasharray="339.292" stroke-dashoffset="339.292"></circle>
+            </svg>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="processing-title" id="processingTitle">Initializing...</div>
+        <div class="processing-desc" id="processingDesc">Preparing video for processing</div>
+        <div class="processing-log" id="processingLog"></div>
+        <button class="btn btn-danger" onclick="cancelProcessing()" style="margin-top: 1rem;">Cancel</button>
+    </div>
+
+    <!-- ==================== SHORTCUTS MODAL ==================== -->
+    <div class="shortcuts-overlay" id="shortcutsOverlay" onclick="hideShortcuts()"></div>
+    <div class="shortcuts-help" id="shortcutsHelp">
+        <div class="settings-title">⌨️ Keyboard Shortcuts</div>
+        <div class="shortcut-row">
+            <span>Play / Pause</span>
+            <span class="shortcut-key">Space</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Seek Forward 10s</span>
+            <span class="shortcut-key">→</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Seek Backward 10s</span>
+            <span class="shortcut-key">←</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Volume Up</span>
+            <span class="shortcut-key">↑</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Volume Down</span>
+            <span class="shortcut-key">↓</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Toggle Fullscreen</span>
+            <span class="shortcut-key">F</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Toggle Subtitles</span>
+            <span class="shortcut-key">S</span>
+        </div>
+        <div class="shortcut-row">
+            <span>Toggle Mute</span>
+            <span class="shortcut-key">M</span>
+        </div>
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <button class="btn btn-primary" onclick="hideShortcuts()">Got it!</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const state = {
+            video: null,
+            videoFile: null,
+            audioBlob: null,
+            subtitles: [],
+            currentSubtitleIndex: -1,
+            isPlaying: false,
+            isMuted: false,
+            volume: 100,
+            playbackSpeed: 1,
+            subtitlesEnabled: true,
+            dualSubtitles: false,
+            subtitleDelay: 0,
+            processing: false,
+            cancelled: false,
+            detectedLanguage: null,
+            sttEngine: 'openai',
+            transEngine: 'libretranslate',
+            detectMode: 'auto',
+            apiConfig: {
+                whisper: { apiKey: '', endpoint: 'https://api.openai.com/v1/audio/transcriptions', connected: false },
+                libretranslate: { url: 'https://libretranslate.com', apiKey: '', connected: false },
+                google: { apiKey: '' },
+                mymemory: { url: 'https://api.mymemory.translated.net' },
+                assemblyai: { apiKey: '' }
+            },
+            subtitleStyle: {
+                fontSize: 20,
+                color: '#ffffff',
+                position: 'bottom',
+                bgOpacity: 0.75
+            }
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const elements = {
+            videoPlayer: document.getElementById('videoPlayer'),
+            videoContainer: document.getElementById('videoContainer'),
+            uploadSection: document.getElementById('uploadSection'),
+            playerWrapper: document.getElementById('playerWrapper'),
+            tabsContainer: document.getElementById('tabsContainer'),
+            subtitleOverlay: document.getElementById('subtitleOverlay'),
+            subtitleText: document.getElementById('subtitleText'),
+            subtitleOriginal: document.getElementById('subtitleOriginal'),
+            originalText: document.getElementById('originalText'),
+            playPauseBtn: document.getElementById('playPauseBtn'),
+            progressBar: document.getElementById('progressBar'),
+            progressContainer: document.getElementById('progressContainer'),
+            progressTooltip: document.getElementById('progressTooltip'),
+            timeDisplay: document.getElementById('timeDisplay'),
+            volumeSlider: document.getElementById('volumeSlider'),
+            muteBtn: document.getElementById('muteBtn'),
+            processingOverlay: document.getElementById('processingOverlay'),
+            progressCircle: document.getElementById('progressCircle'),
+            progressText: document.getElementById('progressText'),
+            processingTitle: document.getElementById('processingTitle'),
+            processingDesc: document.getElementById('processingDesc'),
+            processingLog: document.getElementById('processingLog'),
+            subtitleList: document.getElementById('subtitleList'),
+            speedMenu: document.getElementById('speedMenu'),
+            toastContainer: document.getElementById('toastContainer'),
+            fileInput: document.getElementById('fileInput'),
+            uploadBtn: document.getElementById('uploadBtn')
+        };
+
+        // ==================== API CONFIGURATION ====================
+        function selectSTTEngine(engine) {
+            state.sttEngine = engine;
+            document.querySelectorAll('[data-engine]').forEach(card => {
+                card.classList.toggle('active', card.dataset.engine === engine);
+            });
+            
+            // Update config panel
+            updateSTTConfigPanel();
+            showToast(`Selected STT engine: ${engine}`, 'info');
+        }
+
+        function selectTransEngine(engine) {
+            state.transEngine = engine;
+            document.querySelectorAll('[data-trans]').forEach(card => {
+                card.classList.toggle('active', card.dataset.trans === engine);
+            });
+            
+            updateTransConfigPanel();
+            showToast(`Selected translation engine: ${engine}`, 'info');
+        }
+
+        function updateSTTConfigPanel() {
+            const configHtml = {
+                openai: `
+                    <div class="api-card">
+                        <div class="api-card-header">
+                            <span class="api-card-name">OpenAI Whisper API</span>
+                            <span class="api-status ${state.apiConfig.whisper.connected ? 'connected' : 'disconnected'}" id="whisperStatus">${state.apiConfig.whisper.connected ? 'Connected' : 'Not Configured'}</span>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">API Key *</label>
+                            <input type="password" class="input-field" id="whisperApiKey" placeholder="sk-..." value="${state.apiConfig.whisper.apiKey}" onchange="updateApiKey('whisper', this.value)">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">API Endpoint</label>
+                            <input type="text" class="input-field" id="whisperEndpoint" placeholder="https://api.openai.com/v1/audio/transcriptions" value="${state.apiConfig.whisper.endpoint}">
+                        </div>
+                        <div class="api-actions">
+                            <button class="btn btn-secondary" onclick="testWhisperConnection()">Test Connection</button>
+                        </div>
+                        <div class="api-test-result" id="whisperTestResult"></div>
+                        <div class="api-note">
+                            💡 Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank" style="color: var(--primary);">OpenAI Platform</a>. Pricing: $0.006/minute
+                        </div>
+                    </div>`,
+                transformers: `
+                    <div class="api-card">
+                        <div class="api-card-header">
+                            <span class="api-card-name">Transformers.js (Browser Local)</span>
+                            <span class="api-status connected">Ready</span>
+                        </div>
+                        <div class="api-note">
+                            ✅ Runs entirely in your browser - no API key needed!<br>
+                            📦 Loads Whisper Tiny model (~75MB)<br>
+                            🔒 Audio never leaves your device<br>
+                            ⚠️ May be slower than cloud APIs
+                        </div>
+                    </div>`,
+                assemblyai: `
+                    <div class="api-card">
+                        <div class="api-card-header">
+                            <span class="api-card-name">AssemblyAI API</span>
+                            <span class="api-status ${state.apiConfig.assemblyai.connected ? 'connected' : 'disconnected'}" id="assemblyaiStatus">${state.apiConfig.assemblyai.connected ? 'Connected' : 'Not Configured'}</span>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">API Key *</label>
+                            <input type="password" class="input-field" id="assemblyaiApiKey" placeholder="..." value="${state.apiConfig.assemblyai.apiKey}" onchange="updateApiKey('assemblyai', this.value)">
+                        </div>
+                        <div class="api-actions">
+                            <button class="btn btn-secondary" onclick="testAssemblyAIConnection()">Test Connection</button>
+                        </div>
+                        <div class="api-test-result" id="assemblyaiTestResult"></div>
+                        <div class="api-note">
+                            💡 Get your API key from <a href="https://www.assemblyai.com/" target="_blank" style="color: var(--primary);">AssemblyAI</a>. Free tier available.
+                        </div>
+                    </div>`
+            };
+            
+            document.getElementById('sttConfig').innerHTML = configHtml[state.sttEngine] || configHtml.openai;
+        }
+
+        function updateTransConfigPanel() {
+            const configHtml = {
+                libretranslate: `
+                    <div class="api-card">
+                        <div class="api-card-header">
+                            <span class="api-card-name">LibreTranslate API</span>
+                            <span class="api-status ${state.apiConfig.libretranslate.connected ? 'connected' : 'disconnected'}" id="libreStatus">${state.apiConfig.libretranslate.connected ? 'Connected' : 'Not Configured'}</span>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">API URL *</label>
+                            <input type="text" class="input-field" id="libreUrl" placeholder="https://libretranslate.com" value="${state.apiConfig.libretranslate.url}" onchange="updateLibreUrl(this.value)">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">API Key (Optional)</label>
+                            <input type="password" class="input-field" id="libreApiKey" placeholder="Optional" value="${state.apiConfig.libretranslate.apiKey}" onchange="updateApiKey('libretranslate', this.value)">
+                        </div>
+                        <div class="api-actions">
+                            <button class="btn btn-secondary" onclick="testLibreConnection()">Test Connection</button>
+                        </div>
+                        <div class="api-test-result" id="libreTestResult"></div>
+                        <div class="api-note">
+                            💡 Self-host with Docker: <code>docker run -p 5000:5000 libretranslate/libretranslate</code><br>
+                            🌐 Or use public instance: https://libretranslate.com
+                        </div>
+                    </div>`,
+                google: `
+                    <div class="api-card">
+                        <div class="api-card-header">
+                            <span class="api-card-name">Google Translate API</span>
+                            <span class="api-status ${state.apiConfig.google.apiKey ? 'connected' : 'disconnected'}">${state.apiConfig.google.apiKey ? 'Configured' : 'Not Configured'}</span>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">API Key *</label>
+                            <input type="password" class="input-field" id="googleApiKey" placeholder="AIza..." value="${state.apiConfig.google.apiKey}" onchange="updateApiKey('google', this.value)">
+                        </div>
+                        <div class="api-note">
+                            💡 Get your API key from <a href="https://cloud.google.com/translate" target="_blank" style="color: var(--primary);">Google Cloud Console</a>. Free tier: 500,000 chars/month
+                        </div>
+                    </div>`,
+                mymemory: `
+                    <div class="api-card">
+                        <div class="api-card-header">
+                            <span class="api-card-name">MyMemory API</span>
+                            <span class="api-status connected">Free - No Key Required</span>
+                        </div>
+                        <div class="api-note">
+                            ✅ Completely free - no API key needed!<br>
+                            📊 1000 requests/day limit<br>
+                            🌍 World's largest translation memory<br>
+                            ⚠️ May have rate limits for heavy usage
+                        </div>
+                    </div>`
+            };
+            
+            document.getElementById('transConfig').innerHTML = configHtml[state.transEngine] || configHtml.libretranslate;
+        }
+
+        function updateApiKey(service, value) {
+            if (state.apiConfig[service]) {
+                state.apiConfig[service].apiKey = value;
+            }
+        }
+
+        function updateLibreUrl(value) {
+            state.apiConfig.libretranslate.url = value.replace(/\/$/, '');
+        }
+
+        function selectDetectMode(mode) {
+            state.detectMode = mode;
+            document.querySelectorAll('.setting-options .option-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(mode));
+            });
+            document.getElementById('manualLangSelect').style.display = mode === 'manual' ? 'block' : 'none';
+        }
+
+        // ==================== API TESTING ====================
+        async function testWhisperConnection() {
+            const apiKey = document.getElementById('whisperApiKey').value;
+            if (!apiKey) {
+                showTestResult('whisperTestResult', 'Please enter an API key', false);
+                return;
+            }
+            
+            state.apiConfig.whisper.apiKey = apiKey;
+            showTestResult('whisperTestResult', 'Testing connection...', null);
+            
+            try {
+                const response = await fetch('https://api.openai.com/v1/models', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    state.apiConfig.whisper.connected = true;
+                    document.getElementById('whisperStatus').textContent = 'Connected';
+                    document.getElementById('whisperStatus').className = 'api-status connected';
+                    showTestResult('whisperTestResult', '✅ Connection successful! Whisper API is ready.', true);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                state.apiConfig.whisper.connected = false;
+                showTestResult('whisperTestResult', `❌ Connection failed: ${error.message}`, false);
+            }
+        }
+
+        async function testLibreConnection() {
+            const url = document.getElementById('libreUrl').value || 'https://libretranslate.com';
+            state.apiConfig.libretranslate.url = url;
+            
+            showTestResult('libreTestResult', 'Testing connection...', null);
+            
+            try {
+                const response = await fetch(`${url}/languages`);
+                if (response.ok) {
+                    const languages = await response.json();
+                    const hasSinhala = languages.some(l => l.code === 'si');
+                    
+                    state.apiConfig.libretranslate.connected = true;
+                    document.getElementById('libreStatus').textContent = 'Connected';
+                    document.getElementById('libreStatus').className = 'api-status connected';
+                    showTestResult('libreTestResult', 
+                        `✅ Connected! ${languages.length} languages available. Sinhala support: ${hasSinhala ? 'Yes ✅' : 'No ❌'}`, true);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                state.apiConfig.libretranslate.connected = false;
+                showTestResult('libreTestResult', `❌ Connection failed: ${error.message}. Try self-hosting with Docker.`, false);
+            }
+        }
+
+        async function testAssemblyAIConnection() {
+            const apiKey = document.getElementById('assemblyaiApiKey')?.value;
+            if (!apiKey) {
+                showTestResult('assemblyaiTestResult', 'Please enter an API key', false);
+                return;
+            }
+            
+            state.apiConfig.assemblyai.apiKey = apiKey;
+            showTestResult('assemblyaiTestResult', 'Testing connection...', null);
+            
+            try {
+                const response = await fetch('https://api.assemblyai.com/v2/account', {
+                    headers: { 'authorization': apiKey }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    state.apiConfig.assemblyai.connected = true;
+                    document.getElementById('assemblyaiStatus').textContent = 'Connected';
+                    document.getElementById('assemblyaiStatus').className = 'api-status connected';
+                    showTestResult('assemblyaiTestResult', `✅ Connected! Account: ${data.account_email || 'Verified'}`, true);
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                state.apiConfig.assemblyai.connected = false;
+                showTestResult('assemblyaiTestResult', `❌ Connection failed: ${error.message}`, false);
+            }
+        }
+
+        function showTestResult(elementId, message, isSuccess) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            
+            el.textContent = message;
+            el.className = 'api-test-result';
+            if (isSuccess === true) el.classList.add('success');
+            else if (isSuccess === false) el.classList.add('error');
+        }
+
+        // ==================== FILE HANDLING ====================
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) loadVideo(file);
+        }
+
+        // Drag and Drop
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            elements.uploadSection.classList.add('drag-over');
+        });
+
+        document.addEventListener('dragleave', () => {
+            elements.uploadSection.classList.remove('drag-over');
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            elements.uploadSection.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('video/')) {
+                loadVideo(file);
+            } else {
+                showToast('Please drop a valid video file', 'error');
+            }
+        });
+
+        function loadVideo(file) {
+            // Check API configuration
+            if (!validateApiConfig()) {
+                showToast('Please configure and test your APIs first!', 'warning');
+                document.getElementById('apiConfigPanel').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            
+            state.videoFile = file;
+            const url = URL.createObjectURL(file);
+            elements.videoPlayer.src = url;
+            
+            elements.uploadSection.style.display = 'none';
+            elements.playerWrapper.classList.add('active');
+            elements.tabsContainer.classList.add('active');
+            
+            updateVideoInfo(file);
+            setupVideoEvents();
+            
+            showToast(`Loaded: ${file.name}`, 'success');
+            
+            // Auto-start processing
+            setTimeout(() => startProcessing(file), 1000);
+        }
+
+        function validateApiConfig() {
+            // Check STT engine
+            if (state.sttEngine === 'openai' && !state.apiConfig.whisper.apiKey) return false;
+            if (state.sttEngine === 'assemblyai' && !state.apiConfig.assemblyai.apiKey) return false;
+            
+            // Translation engines that need config
+            if (state.transEngine === 'google' && !state.apiConfig.google.apiKey) return false;
+            if (state.transEngine === 'libretranslate' && !state.apiConfig.libretranslate.connected) {
+                // Allow if using default public URL
+                return true;
+            }
+            
+            return true;
+        }
+
+        function updateVideoInfo(file) {
+            document.getElementById('infoName').textContent = file.name;
+            document.getElementById('infoFormat').textContent = file.name.split('.').pop().toUpperCase();
+            document.getElementById('infoSize').textContent = formatFileSize(file.size);
+            document.getElementById('infoSTTEngine').textContent = state.sttEngine;
+            document.getElementById('infoTransEngine').textContent = state.transEngine;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            const hours = Math.floor(mins / 60);
+            if (hours > 0) {
+                return `${String(hours).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function formatSRTTime(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 1000);
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+        }
+
+        function formatVTTTime(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 1000);
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+        }
+
+        // ==================== VIDEO EVENTS ====================
+        function setupVideoEvents() {
+            const video = elements.videoPlayer;
+            
+            video.addEventListener('loadedmetadata', () => {
+                document.getElementById('infoDuration').textContent = formatTime(video.duration);
+                document.getElementById('infoResolution').textContent = `${video.videoWidth}x${video.videoHeight}`;
+            });
+            
+            video.addEventListener('timeupdate', updateProgress);
+            video.addEventListener('play', () => {
+                state.isPlaying = true;
+                elements.playPauseBtn.textContent = '⏸️';
+                elements.videoContainer.classList.remove('paused');
+            });
+            video.addEventListener('pause', () => {
+                state.isPlaying = false;
+                elements.playPauseBtn.textContent = '▶️';
+                elements.videoContainer.classList.add('paused');
+            });
+            video.addEventListener('ended', () => {
+                state.isPlaying = false;
+                elements.playPauseBtn.textContent = '▶️';
+            });
+            video.addEventListener('click', togglePlay);
+            video.addEventListener('dblclick', toggleFullscreen);
+        }
+
+        // ==================== PLAYBACK CONTROLS ====================
+        function togglePlay() {
+            const video = elements.videoPlayer;
+            if (video.paused) video.play();
+            else video.pause();
+        }
+
+        function skipForward() {
+            elements.videoPlayer.currentTime += 10;
+        }
+
+        function skipBackward() {
+            elements.videoPlayer.currentTime -= 10;
+        }
+
+        function setVolume(value) {
+            const video = elements.videoPlayer;
+            video.volume = value / 100;
+            state.volume = value;
+            
+            if (value === 0) elements.muteBtn.textContent = '🔇';
+            else if (value < 50) elements.muteBtn.textContent = '🔉';
+            else elements.muteBtn.textContent = '🔊';
+        }
+
+        function toggleMute() {
+            const video = elements.videoPlayer;
+            if (video.muted) {
+                video.muted = false;
+                setVolume(state.volume || 100);
+            } else {
+                video.muted = true;
+                elements.muteBtn.textContent = '🔇';
+            }
+        }
+
+        function setPlaybackSpeed(speed) {
+            elements.videoPlayer.playbackRate = speed;
+            state.playbackSpeed = speed;
+            document.querySelectorAll('.speed-option').forEach(opt => {
+                opt.classList.toggle('active', opt.textContent === speed + 'x');
+            });
+            toggleSpeedMenu();
+            showToast(`Playback speed: ${speed}x`, 'success');
+        }
+
+        function toggleSpeedMenu() {
+            elements.speedMenu.classList.toggle('active');
+        }
+
+        // ==================== PROGRESS BAR ====================
+        function updateProgress() {
+            const video = elements.videoPlayer;
+            const progress = (video.currentTime / video.duration) * 100;
+            elements.progressBar.style.width = progress + '%';
+            elements.timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+            updateSubtitleDisplay(video.currentTime);
+        }
+
+        elements.progressContainer.addEventListener('click', (e) => {
+            const rect = elements.progressContainer.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            elements.videoPlayer.currentTime = pos * elements.videoPlayer.duration;
+        });
+
+        elements.progressContainer.addEventListener('mousemove', (e) => {
+            const rect = elements.progressContainer.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            const time = pos * elements.videoPlayer.duration;
+            elements.progressTooltip.textContent = formatTime(time);
+            elements.progressTooltip.style.left = (pos * 100) + '%';
+            elements.progressTooltip.style.display = 'block';
+        });
+
+        elements.progressContainer.addEventListener('mouseleave', () => {
+            elements.progressTooltip.style.display = 'none';
+        });
+
+        // ==================== REAL PROCESSING PIPELINE ====================
+        async function startProcessing(file) {
+            state.processing = true;
+            state.cancelled = false;
+            elements.processingOverlay.classList.add('active');
+            clearProcessingLog();
+            
+            try {
+                // Step 1: Extract audio from video
+                addLog('🔊 Extracting audio from video...', 'info');
+                const audioBlob = await extractAudioFromVideo(file);
+                state.audioBlob = audioBlob;
+                addLog(`✅ Audio extracted: ${formatFileSize(audioBlob.size)}`, 'success');
+                
+                // Step 2: Speech-to-Text
+                updateProgressRing(20);
+                addLog('🎤 Starting speech recognition...', 'info');
+                const transcription = await performSTT(audioBlob);
+                addLog(`✅ Transcription complete: ${transcription.segments.length} segments`, 'success');
+                addLog(`🌍 Detected language: ${transcription.language || 'unknown'}`, 'info');
+                
+                // Step 3: Translate to Sinhala
+                updateProgressRing(60);
+                addLog('🔄 Translating to Sinhala...', 'info');
+                const translatedSegments = await translateSegments(transcription.segments);
+                addLog(`✅ Translation complete: ${translatedSegments.length} segments`, 'success');
+                
+                // Step 4: Build subtitle objects
+                updateProgressRing(90);
+                addLog('📝 Building subtitle file...', 'info');
+                state.subtitles = buildSubtitles(translatedSegments, transcription.segments);
+                state.detectedLanguage = transcription.language || 'unknown';
+                
+                // Step 5: Finalize
+                updateProgressRing(100);
+                addLog('✅ All done! Sinhala subtitles ready.', 'success');
+                
+                await sleep(500);
+                
+                // Update UI
+                document.getElementById('infoLanguage').textContent = `${state.detectedLanguage} → සිංහල`;
+                updateSubtitleList();
+                updateSubtitlePreview();
+                
+                showToast('Sinhala subtitles generated successfully!', 'success');
+                
+            } catch (error) {
+                if (!state.cancelled) {
+                    addLog(`❌ Error: ${error.message}`, 'error');
+                    showToast(`Processing failed: ${error.message}`, 'error');
+                }
+            } finally {
+                state.processing = false;
+                elements.processingOverlay.classList.remove('active');
+            }
+        }
+
+        // ==================== AUDIO EXTRACTION ====================
+        async function extractAudioFromVideo(videoFile) {
+            return new Promise((resolve, reject) => {
+                const video = document.createElement('video');
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                video.src = URL.createObjectURL(videoFile);
+                video.muted = true;
+                
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const destination = audioContext.createMediaStreamDestination();
+                
+                video.onloadedmetadata = () => {
+                    // For simplicity, we'll use the video file directly for APIs that support it
+                    // Or extract audio using Web Audio API for browser processing
+                    
+                    // Create a simple audio extraction using MediaRecorder
+                    const stream = video.captureStream();
+                    const audioTrack = stream.getAudioTracks()[0];
+                    
+                    if (!audioTrack) {
+                        // No audio track, create silent audio
+                        reject(new Error('No audio track found in video'));
+                        return;
+                    }
+                    
+                    const audioStream = new MediaStream([audioTrack]);
+                    const mediaRecorder = new MediaRecorder(audioStream, {
+                        mimeType: 'audio/webm;codecs=opus'
+                    });
+                    
+                    const chunks = [];
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) chunks.push(e.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+                        resolve(audioBlob);
+                    };
+                    
+                    mediaRecorder.onerror = (e) => reject(new Error('Audio extraction failed'));
+                    
+                    mediaRecorder.start();
+                    video.play();
+                    
+                    // Record for the duration of the video (or max 5 minutes for API limits)
+                    const duration = Math.min(video.duration, 300);
+                    setTimeout(() => {
+                        mediaRecorder.stop();
+                        video.pause();
+                    }, duration * 1000);
+                };
+                
+                video.onerror = () => reject(new Error('Failed to load video'));
+            });
+        }
+
+        // ==================== SPEECH-TO-TEXT ====================
+        async function performSTT(audioBlob) {
+            switch(state.sttEngine) {
+                case 'openai':
+                    return await performWhisperSTT(audioBlob);
+                case 'assemblyai':
+                    return await performAssemblyAISTT(audioBlob);
+                case 'transformers':
+                    return await performTransformersSTT(audioBlob);
+                default:
+                    throw new Error('Unknown STT engine');
+            }
+        }
+
+        async function performWhisperSTT(audioBlob) {
+            const apiKey = state.apiConfig.whisper.apiKey;
+            const endpoint = state.apiConfig.whisper.endpoint;
+            
+            // Convert to MP3 or WAV for Whisper
+            const formData = new FormData();
+            formData.append('file', audioBlob, 'audio.webm');
+            formData.append('model', 'whisper-1');
+            
+            if (state.detectMode === 'auto') {
+                formData.append('language', ''); // Auto-detect
+            } else {
+                formData.append('language', document.getElementById('sourceLanguage').value);
+            }
+            
+            formData.append('response_format', 'verbose_json');
+            formData.append('timestamp_granularities[]', 'segment');
+            
+            addLog('📤 Uploading audio to Whisper API...', 'info');
+            
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: formData
+            });
+            
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(`Whisper API error: ${error}`);
+            }
+            
+            const result = await response.json();
+            
+            return {
+                language: result.language,
+                text: result.text,
+                segments: result.segments.map(s => ({
+                    start: s.start,
+                    end: s.end,
+                    text: s.text.trim()
+                }))
+            };
+        }
+
+        async function performAssemblyAISTT(audioBlob) {
+            const apiKey = state.apiConfig.assemblyai.apiKey;
+            
+            // Upload audio file
+            addLog('📤 Uploading audio to AssemblyAI...', 'info');
+            const uploadResponse = await fetch('https://api.assemblyai.com/v2/upload', {
+                method: 'POST',
+                headers: { 'authorization': apiKey },
+                body: audioBlob
+            });
+            
+            if (!uploadResponse.ok) throw new Error('AssemblyAI upload failed');
+            const uploadResult = await uploadResponse.json();
+            
+            // Submit transcription
+            const transcriptResponse = await fetch('https://api.assemblyai.com/v2/transcript', {
+                method: 'POST',
+                headers: {
+                    'authorization': apiKey,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    audio_url: uploadResult.upload_url,
+                    language_code: state.detectMode === 'manual' ? document.getElementById('sourceLanguage').value : undefined,
+                    auto_highlights: false
+                })
+            });
+            
+            if (!transcriptResponse.ok) throw new Error('AssemblyAI transcription submission failed');
+            const transcriptResult = await transcriptResponse.json();
+            
+            // Poll for completion
+            addLog('⏳ Waiting for transcription...', 'info');
+            let completed = false;
+            let result;
+            
+            while (!completed && !state.cancelled) {
+                await sleep(3000);
+                const pollResponse = await fetch(`https://api.assemblyai.com/v2/transcript/${transcriptResult.id}`, {
+                    headers: { 'authorization': apiKey }
+                });
+                
+                result = await pollResponse.json();
+                
+                if (result.status === 'completed') {
+                    completed = true;
+                } else if (result.status === 'error') {
+                    throw new Error(`AssemblyAI error: ${result.error}`);
+                }
+                
+                addLog(`⏳ Transcription status: ${result.status}`, 'info');
+            }
+            
+            if (state.cancelled) throw new Error('Cancelled by user');
+            
+            return {
+                language: result.language_code,
+                text: result.text,
+                segments: result.words ? groupWordsIntoSegments(result.words) : [{ start: 0, end: result.audio_duration, text: result.text }]
+            };
+        }
+
+        function groupWordsIntoSegments(words, maxDuration = 5) {
+            const segments = [];
+            let currentSegment = { start: words[0].start / 1000, end: 0, text: '' };
+            
+            for (const word of words) {
+                const wordStart = word.start / 1000;
+                const wordEnd = word.end / 1000;
+                
+                if (wordStart - currentSegment.start > maxDuration && currentSegment.text) {
+                    currentSegment.end = wordStart;
+                    segments.push({ ...currentSegment });
+                    currentSegment = { start: wordStart, end: 0, text: '' };
+                }
+                
+                currentSegment.text += ' ' + word.text;
+                currentSegment.end = wordEnd;
+            }
+            
+            if (currentSegment.text) {
+                segments.push(currentSegment);
+            }
+            
+            return segments.map(s => ({
+                start: s.start,
+                end: s.end,
+                text: s.text.trim()
+            }));
+        }
+
+        async function performTransformersSTT(audioBlob) {
+            // This would use Transformers.js for browser-based Whisper
+            // Requires loading the library: @xenova/transformers
+            
+            addLog('📦 Loading Whisper model (this may take a while)...', 'info');
+            
+            // Check if Transformers.js is available
+            if (typeof window.Transformers === 'undefined') {
+                // Load the library dynamically
+                await loadScript('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');
+            }
+            
+            const { pipeline } = window.Transformers;
+            const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny');
+            
+            addLog('🎤 Transcribing audio locally...', 'info');
+            
+            // Convert blob to audio data
+            const arrayBuffer = await audioBlob.arrayBuffer();
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+            
+            // Get audio data as float32 array
+            const audioData = audioBuffer.getChannelData(0);
+            
+            const result = await transcriber(audioData, {
+                return_timestamps: 'word',
+                chunk_length_s: 30
+            });
+            
+            return {
+                language: 'auto',
+                text: result.text,
+                segments: result.chunks ? result.chunks.map(c => ({
+                    start: c.timestamp[0],
+                    end: c.timestamp[1] || c.timestamp[0] + 5,
+                    text: c.text.trim()
+                })) : [{ start: 0, end: audioBuffer.duration, text: result.text }]
+            };
+        }
+
+        // ==================== TRANSLATION ====================
+        async function translateSegments(segments) {
+            const chunkDuration = parseInt(document.getElementById('chunkDuration').value) || 30;
+            const maxConcurrent = parseInt(document.getElementById('maxConcurrent').value) || 3;
+            
+            const translated = [];
+            const total = segments.length;
+            
+            // Process in batches for concurrent requests
+            for (let i = 0; i < segments.length; i += maxConcurrent) {
+                if (state.cancelled) throw new Error('Cancelled by user');
+                
+                const batch = segments.slice(i, i + maxConcurrent);
+                const promises = batch.map((segment, idx) => 
+                    translateText(segment.text, i + idx, total)
+                );
+                
+                const results = await Promise.all(promises);
+                
+                for (let j = 0; j < batch.length; j++) {
+                    translated.push({
+                        ...batch[j],
+                        originalText: batch[j].text,
+                        translatedText: results[j]
+                    });
+                }
+                
+                // Update progress
+                const progress = 60 + ((i + batch.length) / total) * 30;
+                updateProgressRing(progress);
+                addLog(`🔄 Translated ${Math.min(i + maxConcurrent, total)}/${total} segments`, 'info');
+            }
+            
+            return translated;
+        }
+
+        async function translateText(text, index, total) {
+            const maxRetries = parseInt(document.getElementById('retryAttempts').value) || 3;
+            let lastError;
+            
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    switch(state.transEngine) {
+                        case 'libretranslate':
+                            return await translateLibre(text);
+                        case 'google':
+                            return await translateGoogle(text);
+                        case 'mymemory':
+                            return await translateMyMemory(text);
+                        default:
+                            throw new Error('Unknown translation engine');
+                    }
+                } catch (error) {
+                    lastError = error;
+                    addLog(`⚠️ Translation attempt ${attempt + 1} failed for segment ${index + 1}: ${error.message}`, 'warning');
+                    await sleep(1000 * (attempt + 1)); // Exponential backoff
+                }
+            }
+            
+            throw lastError;
+        }
+
+        async function translateLibre(text) {
+            const url = state.apiConfig.libretranslate.url;
+            const apiKey = state.apiConfig.libretranslate.apiKey;
+            
+            const params = new URLSearchParams();
+            params.append('q', text);
+            params.append('source', 'auto');
+            params.append('target', 'si');
+            params.append('format', 'text');
+            if (apiKey) params.append('api_key', apiKey);
+            
+            const response = await fetch(`${url}/translate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params
+            });
+            
+            if (!response.ok) {
+                throw new Error(`LibreTranslate HTTP ${response.status}`);
+            }
+            
+            const result = await response.json();
+            return result.translatedText;
+        }
+
+        async function translateGoogle(text) {
+            const apiKey = state.apiConfig.google.apiKey;
+            const url = `https://translation.googleapis.com/language/translate/v2?key=${apiKey}`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    q: text,
+                    source: 'auto',
+                    target: 'si',
+                    format: 'text'
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Google Translate HTTP ${response.status}`);
+            }
+            
+            const result = await response.json();
+            return result.data.translations[0].translatedText;
+        }
+
+        async function translateMyMemory(text) {
+            const encodedText = encodeURIComponent(text);
+            const url = `https://api.mymemory.translated.net/get?q=${encodedText}&langpair=auto|si`;
+            
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`MyMemory HTTP ${response.status}`);
+            
+            const result = await response.json();
+            
+            if (result.responseStatus !== 200) {
+                throw new Error(result.responseDetails || 'MyMemory translation failed');
+            }
+            
+            return result.responseData.translatedText;
+        }
+
+        // ==================== SUBTITLE BUILDING ====================
+        function buildSubtitles(translatedSegments, originalSegments) {
+            return translatedSegments.map((seg, index) => ({
+                index: index + 1,
+                start: seg.start,
+                end: seg.end,
+                original: seg.originalText,
+                sinhala: seg.translatedText
+            }));
+        }
+
+        // ==================== PROCESSING UI ====================
+        function updateProgressRing(percent) {
+            const circumference = 2 * Math.PI * 54;
+            const offset = circumference - (percent / 100) * circumference;
+            elements.progressCircle.style.strokeDashoffset = offset;
+            elements.progressText.textContent = Math.round(percent) + '%';
+        }
+
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            elements.processingLog.appendChild(entry);
+            elements.processingLog.scrollTop = elements.processingLog.scrollHeight;
+        }
+
+        function clearProcessingLog() {
+            elements.processingLog.innerHTML = '';
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function cancelProcessing() {
+            state.cancelled = true;
+            state.processing = false;
+            elements.processingOverlay.classList.remove('active');
+            showToast('Processing cancelled', 'warning');
+        }
+
+        // ==================== SUBTITLE DISPLAY ====================
+        function updateSubtitleDisplay(currentTime) {
+            if (!state.subtitlesEnabled || state.subtitles.length === 0) {
+                elements.subtitleOverlay.classList.add('hidden');
+                return;
+            }
+            
+            const adjustedTime = currentTime + (state.subtitleDelay / 1000);
+            const subtitle = state.subtitles.find(s => adjustedTime >= s.start && adjustedTime <= s.end);
+            
+            if (subtitle) {
+                elements.subtitleText.textContent = subtitle.sinhala;
+                elements.subtitleOverlay.classList.remove('hidden');
+                
+                if (state.dualSubtitles) {
+                    elements.originalText.textContent = subtitle.original;
+                    elements.subtitleOriginal.style.display = 'block';
+                    elements.videoContainer.classList.add('dual-subtitle');
+                } else {
+                    elements.subtitleOriginal.style.display = 'none';
+                    elements.videoContainer.classList.remove('dual-subtitle');
+                }
+                
+                highlightSubtitleInList(subtitle.index);
+            } else {
+                elements.subtitleOverlay.classList.add('hidden');
+                elements.subtitleOriginal.style.display = 'none';
+            }
+        }
+
+        function toggleSubtitles() {
+            state.subtitlesEnabled = !state.subtitlesEnabled;
+            document.getElementById('subBtn').style.opacity = state.subtitlesEnabled ? '1' : '0.5';
+            showToast(state.subtitlesEnabled ? 'Subtitles ON' : 'Subtitles OFF', 'success');
+        }
+
+        function toggleDualSubtitles() {
+            state.dualSubtitles = !state.dualSubtitles;
+            document.getElementById('dualSubBtn').style.opacity = state.dualSubtitles ? '1' : '0.5';
+            showToast(state.dualSubtitles ? 'Dual subtitles ON' : 'Dual subtitles OFF', 'success');
+        }
+
+        // ==================== SUBTITLE LIST ====================
+        function updateSubtitleList() {
+            if (state.subtitles.length === 0) return;
+            
+            elements.subtitleList.innerHTML = state.subtitles.map(sub => `
+                <div class="subtitle-item" data-index="${sub.index}" onclick="seekToSubtitle(${sub.start})">
+                    <span class="subtitle-time">${formatTime(sub.start)}</span>
+                    <div>
+                        <div class="subtitle-text-preview" style="color: #ffd700; font-size: 0.8rem;">${escapeHtml(sub.original)}</div>
+                        <div class="subtitle-text-preview sinhala">${escapeHtml(sub.sinhala)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function highlightSubtitleInList(index) {
+            document.querySelectorAll('.subtitle-item').forEach(item => {
+                item.classList.toggle('active', parseInt(item.dataset.index) === index);
+            });
+            
+            const activeItem = document.querySelector(`.subtitle-item[data-index="${index}"]`);
+            if (activeItem) {
+                activeItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function seekToSubtitle(time) {
+            elements.videoPlayer.currentTime = time;
+            if (!state.isPlaying) togglePlay();
+        }
+
+        // ==================== SETTINGS ====================
+        function toggleSettings() {
+            switchTab('settings');
+        }
+
+        function setSubtitleLang(lang) {
+            document.querySelectorAll('#tab-settings .setting-options .option-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            showToast(`Subtitle language: ${lang.toUpperCase()}`, 'success');
+        }
+
+        function setSubtitlePosition(position) {
+            state.subtitleStyle.position = position;
+            const overlay = elements.subtitleOverlay;
+            if (position === 'top') {
+                overlay.style.bottom = 'auto';
+                overlay.style.top = '60px';
+            } else {
+                overlay.style.top = 'auto';
+                overlay.style.bottom = '60px';
+            }
+            updateSubtitleStyle();
+        }
+
+        function setSubtitleColor(color) {
+            state.subtitleStyle.color = color;
+            elements.subtitleText.style.color = color;
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.toggle('active', rgbToHex(btn.style.background) === color);
+            });
+        }
+
+        function rgbToHex(rgb) {
+            if (!rgb || rgb.startsWith('#')) return rgb;
+            // Simple RGB to hex conversion if needed
+            return rgb;
+        }
+
+        function updateSubtitleStyle() {
+            const fontSize = document.getElementById('fontSizeSlider').value;
+            const opacity = document.getElementById('opacitySlider').value;
+            
+            state.subtitleStyle.fontSize = fontSize;
+            state.subtitleStyle.bgOpacity = opacity / 100;
+            
+            elements.subtitleText.style.fontSize = fontSize + 'px';
+            document.getElementById('fontSizeValue').textContent = fontSize + 'px';
+            elements.subtitleOverlay.style.background = `rgba(0, 0, 0, ${opacity / 100})`;
+        }
+
+        function updateSubtitleDelay() {
+            const delay = document.getElementById('delaySlider').value;
+            state.subtitleDelay = parseInt(delay);
+            document.getElementById('delayValue').textContent = delay + ' ms';
+        }
+
+        // ==================== TABS ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(tabName)) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById('tab-' + tabName).style.display = 'block';
+        }
+
+        // ==================== FULLSCREEN ====================
+        function toggleFullscreen() {
+            const container = elements.videoContainer;
+            
+            if (!document.fullscreenElement) {
+                if (container.requestFullscreen) container.requestFullscreen();
+                else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        // ==================== DOWNLOAD SUBTITLES ====================
+        function downloadSubtitles(format) {
+            if (state.subtitles.length === 0) {
+                showToast('No subtitles to download', 'error');
+                return;
+            }
+            
+            let content = '';
+            let mimeType = '';
+            let extension = '';
+            
+            switch(format) {
+                case 'srt':
+                    content = generateSRT();
+                    mimeType = 'text/plain';
+                    extension = 'srt';
+                    break;
+                case 'vtt':
+                    content = generateVTT();
+                    mimeType = 'text/vtt';
+                    extension = 'vtt';
+                    break;
+                case 'txt':
+                    content = generateTXT();
+                    mimeType = 'text/plain';
+                    extension = 'txt';
+                    break;
+                case 'json':
+                    content = generateJSON();
+                    mimeType = 'application/json';
+                    extension = 'json';
+                    break;
+            }
+            
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${state.videoFile.name.replace(/\.[^/.]+$/, '')}_sinhala.${extension}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast(`Downloaded .${extension.toUpperCase()} file`, 'success');
+        }
+
+        function generateSRT() {
+            return state.subtitles.map(sub => 
+                `${sub.index}\n${formatSRTTime(sub.start)} --> ${formatSRTTime(sub.end)}\n${sub.sinhala}\n`
+            ).join('\n');
+        }
+
+        function generateVTT() {
+            return 'WEBVTT\n\n' + state.subtitles.map(sub => 
+                `${formatVTTTime(sub.start)} --> ${formatVTTTime(sub.end)}\n${sub.sinhala}\n`
+            ).join('\n');
+        }
+
+        function generateTXT() {
+            return state.subtitles.map(sub => `[${formatTime(sub.start)}] ${sub.sinhala}`).join('\n');
+        }
+
+        function generateJSON() {
+            return JSON.stringify({
+                source_language: state.detectedLanguage,
+                target_language: 'si',
+                generated_at: new Date().toISOString(),
+                subtitles: state.subtitles
+            }, null, 2);
+        }
+
+        function updateSubtitlePreview() {
+            const preview = state.subtitles.slice(0, 5).map(sub => 
+                `${sub.index}\n${formatSRTTime(sub.start)} --> ${formatSRTTime(sub.end)}\n${sub.sinhala}`
+            ).join('\n\n');
+            document.getElementById('subtitlePreview').textContent = preview || 'No subtitles generated yet...';
+        }
+
+        // ==================== KEYBOARD SHORTCUTS ====================
+        function showShortcuts() {
+            document.getElementById('shortcutsOverlay').classList.add('active');
+            document.getElementById('shortcutsHelp').classList.add('active');
+        }
+
+        function hideShortcuts() {
+            document.getElementById('shortcutsOverlay').classList.remove('active');
+            document.getElementById('shortcutsHelp').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    togglePlay();
+                    break;
+                case 'ArrowRight':
+                    skipForward();
+                    break;
+                case 'ArrowLeft':
+                    skipBackward();
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    setVolume(Math.min(100, state.volume + 5));
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    setVolume(Math.max(0, state.volume - 5));
+                    break;
+                case 'f':
+                case 'F':
+                    toggleFullscreen();
+                    break;
+                case 's':
+                case 'S':
+                    toggleSubtitles();
+                    break;
+                case 'm':
+                case 'M':
+                    toggleMute();
+                    break;
+            }
+        });
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message, type = 'info') {
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type} fade-in`;
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type]}</span>
+                <div class="toast-content">
+                    <div class="toast-title">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            elements.toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ==================== COLLAPSIBLE ====================
+        function toggleCollapsible(header) {
+            const collapsible = header.parentElement;
+            const content = header.nextElementSibling;
+            
+            collapsible.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        // ==================== UTILITY ====================
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('Configure your APIs and upload a video to start!', 'info');
+            updateSTTConfigPanel();
+            updateTransConfigPanel();
+        });
+
+        // Close speed menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.speed-menu') && !e.target.closest('[onclick="toggleSpeedMenu()"]')) {
+                elements.speedMenu.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
